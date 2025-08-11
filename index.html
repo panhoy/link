@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Launch System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+        :root {
+            --bg-primary: #111111;
+            --bg-secondary: #1D1D1D;
+            --bg-glass: rgba(29, 29, 29, 0.5);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-primary: #EDEDED;
+            --text-secondary: #A0A0A0;
+            --accent-primary: #00E5FF; /* Bright Cyan */
+            --accent-secondary: #FF00E5; /* Bright Magenta */
+            --accent-success: #39FF14;   /* Neon Green */
+            --shadow-color: rgba(0, 229, 255, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 85% 15%, rgba(0, 229, 255, 0.15), transparent 35%),
+                radial-gradient(circle at 15% 85%, rgba(255, 0, 229, 0.15), transparent 35%);
+        }
+
+        .background-glow {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 5rem;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, var(--accent-secondary), var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% 200%;
+            animation: gradient-pan 4s ease infinite;
+            letter-spacing: -1.5px;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes gradient-pan {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: auto auto;
+            gap: 1.5rem;
+            grid-template-areas:
+                "download download smartscreen"
+                "more-info run success";
+        }
+
+        .card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(16px);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            border-color: rgba(0, 229, 255, 0.4);
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at var(--x) var(--y), rgba(255,255,255,0.06), transparent 25%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .step-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #000000;
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        #download { grid-area: download; }
+        #smartscreen { grid-area: smartscreen; }
+        #more-info { grid-area: more-info; }
+        #run { grid-area: run; }
+        #success { grid-area: success; }
+
+        #download .step-icon { background: linear-gradient(135deg, #00E5FF, #00A3B5); }
+        #smartscreen .step-icon { background: linear-gradient(135deg, #FFD60A, #FF9F0A); }
+        #more-info .step-icon { background: linear-gradient(135deg, #A700FF, #E80074); }
+        #run .step-icon { background: linear-gradient(135deg, #FF00E5, #B500A3); }
+        #success .step-icon { background: linear-gradient(135deg, var(--accent-success), #2CE80C); }
+
+
+        #download {
+            grid-column: span 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .download-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            width: 100%;
+            background-color: var(--accent-primary);
+            color: #111;
+            text-decoration: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            margin-top: 1.5rem;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 20px var(--shadow-color);
+        }
+
+        .download-btn:hover {
+            background-color: #5BFFFF;
+            transform: scale(1.02);
+            box-shadow: 0 8px 30px var(--shadow-color);
+        }
+
+        .file-info {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-top: 0.75rem;
+        }
+        
+        #success {
+            background: rgba(57, 255, 20, 0.1);
+            border-color: rgba(57, 255, 20, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        #success:hover {
+             border-color: rgba(57, 255, 20, 0.6);
+        }
+
+        .success-icon {
+            font-size: 3rem;
+            line-height: 1;
+            color: var(--accent-success);
+            text-shadow: 0 0 20px rgba(57, 255, 20, 0.7);
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        #success h3 {
+            color: var(--accent-success);
+            margin-top: 1rem;
+
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 900px) {
+            .bento-grid {
+                grid-template-columns: 1fr 1fr;
+                 grid-template-areas:
+                    "download download"
+                    "smartscreen more-info"
+                    "run success";
+            }
+        }
+
+        @media (max-width: 600px) {
+             .header h1 {
+                font-size: 2.5rem;
+            }
+            .bento-grid {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "download"
+                    "smartscreen"
+                    "more-info"
+                    "run"
+                    "success";
+            }
+             #download {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-glow"></div>
+    
+    <div class="container">
+        <header class="header">
+            <h1>Tool for  System</h1>
+            <p>Engage the launch sequence. Your application will materialize momentarily.</p>
+        </header>
+
+        <div class="bento-grid">
+            
+            <div id="download" class="card">
+                <div>
+                    <div class="card-header">
+                        <div class="step-icon">1</div>
+                        <h3>Video Tool</h3>
+                    </div>
+                    <p>Initiate the download. Our data stream is encrypted and verified for integrity and security.</p>
+                </div>
+                <img src="https://i.pinimg.com/736x/a0/9f/23/a09f23fa74647be8178981554ee4b6c9.jpg" alt="Download Manifest" style="width: 100%; height: 50%; border-radius: 12px; margin-top: 1rem;">
+                <div>
+                    <a href="https://www.mediafire.com/file/mxdhcol1m07ffo4/nobody.exe/file?dkey=yl9v4eqax9p&r=1215#" class="download-btn">
+                        <span>⚡</span>
+                        Download Manifest
+                    </a>
+                    <p class="file-info">Build 2.1.0 • 63MB</p>
+                </div>
+            </div>
+            
+
+            
+            <div id="smartscreen" class="card">
+                <div class="card-header">
+                    <div class="step-icon">2</div>
+                    <h3>Authorize Protocol</h3>
+                </div>
+                <p>System security may request verification. This is a standard check for unrecognized software signatures.</p>
+            </div>
+            
+            <div id="more-info" class="card">
+                <div class="card-header">
+                    <div class="step-icon">3</div>
+                    <h3>Reveal Override</h3>
+                </div>
+                <p>Access advanced options by selecting "More info" to view the execution command.</p>
+            </div>
+            
+            <div id="run" class="card">
+                <div class="card-header">
+                    <div class="step-icon">4</div>
+                    <h3>Execute Launch</h3>
+                </div>
+                <p>Confirm with "Run anyway" to deploy the application. Final stage initiated.</p>
+            </div>
+
+            <div id="success" class="card">
+                <div class="success-icon">✓</div>
+                <h3>Deployment Complete</h3>
+                <p>Connection established. Welcome to the new ecosystem.</p>
+            </div>
+
+        </div>
+    </div>
+        
+    <div class="container">
+        <div class="bento-grid">
+            
+            <div id="download" class="card">
+                <div>
+                    <div class="card-header">
+                        <div class="step-icon">1</div>
+                        <h3>Clas of Clan Tool</h3>
+                    </div>
+                    <p>Initiate the download. Our data stream is encrypted and verified for integrity and security.</p>
+                </div>
+                <img src="https://i.pinimg.com/736x/6a/80/be/6a80be2d59004c4a685ee3c3781de2cb.jpg" alt="Download Manifest" style="width: 100%; height: 50%; border-radius: 12px; margin-top: 1rem;">
+                <div>
+                    <a href="https://download1324.mediafire.com/rydbb0cn3aygA0fFGxIraQf34npPkzil3wRlfm3fkOEl2lQQHAKFbHq5bT_lmZJYDJcoo_gBiHoHokw-7U2uhAzLo21GKR-FTe4xH2ajsO0ojQKEQeZF6H38WuEt0312x9Xil5zlVM8H29_beduosXrUnTWEJIabyQdysoHmAEmTew/wjyjj2zd29hai1h/main%282%29.exe" class="download-btn">
+                        <span>⚡</span>
+                        Download Manifest
+                    </a>
+                    <p class="file-info">Build 2.1.0 • 63MB</p>
+                </div>
+            </div>
+            
+
+            
+            <div id="smartscreen" class="card">
+                <div class="card-header">
+                    <div class="step-icon">2</div>
+                    <h3>Authorize Protocol</h3>
+                </div>
+                <p>System security may request verification. This is a standard check for unrecognized software signatures.</p>
+            </div>
+            
+            <div id="more-info" class="card">
+                <div class="card-header">
+                    <div class="step-icon">3</div>
+                    <h3>Reveal Override</h3>
+                </div>
+                <p>Access advanced options by selecting "More info" to view the execution command.</p>
+            </div>
+            
+            <div id="run" class="card">
+                <div class="card-header">
+                    <div class="step-icon">4</div>
+                    <h3>Execute Launch</h3>
+                </div>
+                <p>Confirm with "Run anyway" to deploy the application. Final stage initiated.</p>
+            </div>
+
+            <div id="success" class="card">
+                <div class="success-icon">✓</div>
+                <h3>Deployment Complete</h3>
+                <p>Connection established. Welcome to the new ecosystem.</p>
+            </div>
+
+        </div>
+    </div>
+        <div class="container">
+        <div class="bento-grid">
+            
+            <div id="download" class="card">
+                <div>
+                    <div class="card-header">
+                        <div class="step-icon">1</div>
+                        <h3>soon</h3>
+                    </div>
+                    <p>Initiate the download. Our data stream is encrypted and verified for integrity and security.</p>
+                </div>
+                <img src="https://i.pinimg.com/736x/b2/2c/39/b22c3972b467efb07234def6f3de2975.jpg" alt="Download Manifest" style="width: 100%; height: 50%; border-radius: 12px; margin-top: 1rem;">
+                <div>
+                    <a href="https://drive.usercontent.google.com/download?id=18vk-JRrYlf5uhAcxK6xybztEMx9qXj_z&export=download&authuser=0" class="download-btn">
+                        <span>⚡</span>
+                        Download Manifest
+                    </a>
+                    <p class="file-info">Build 2.1.0 • 63MB</p>
+                </div>
+            </div>
+            
+
+            
+            <div id="smartscreen" class="card">
+                <div class="card-header">
+                    <div class="step-icon">2</div>
+                    <h3>Authorize Protocol</h3>
+                </div>
+                <p>System security may request verification. This is a standard check for unrecognized software signatures.</p>
+            </div>
+            
+            <div id="more-info" class="card">
+                <div class="card-header">
+                    <div class="step-icon">3</div>
+                    <h3>Reveal Override</h3>
+                </div>
+                <p>Access advanced options by selecting "More info" to view the execution command.</p>
+            </div>
+            
+            <div id="run" class="card">
+                <div class="card-header">
+                    <div class="step-icon">4</div>
+                    <h3>Execute Launch</h3>
+                </div>
+                <p>Confirm with "Run anyway" to deploy the application. Final stage initiated.</p>
+            </div>
+
+            <div id="success" class="card">
+                <div class="success-icon">✓</div>
+                <h3>Deployment Complete</h3>
+                <p>Connection established. Welcome to the new ecosystem.</p>
+            </div>
+
+        </div>
+    </div>
+        <div class="container">
+        <div class="bento-grid">
+            
+            <div id="download" class="card">
+                <div>
+                    <div class="card-header">
+                        <div class="step-icon">1</div>
+                        <h3>soon</h3>
+                    </div>
+                    <p>Initiate the download. Our data stream is encrypted and verified for integrity and security.</p>
+                </div>
+                <img src="https://i.pinimg.com/736x/b2/2c/39/b22c3972b467efb07234def6f3de2975.jpg" alt="Download Manifest" style="width: 100%; height: 50%; border-radius: 12px; margin-top: 1rem;">
+                <div>
+                    <a href="" class="download-btn">
+                        <span>⚡</span>
+                        Download Manifest
+                    </a>
+                    <p class="file-info">Build 2.1.0 • 63MB</p>
+                </div>
+            </div>
+            
+
+            
+            <div id="smartscreen" class="card">
+                <div class="card-header">
+                    <div class="step-icon">2</div>
+                    <h3>Authorize Protocol</h3>
+                </div>
+                <p>System security may request verification. This is a standard check for unrecognized software signatures.</p>
+            </div>
+            
+            <div id="more-info" class="card">
+                <div class="card-header">
+                    <div class="step-icon">3</div>
+                    <h3>Reveal Override</h3>
+                </div>
+                <p>Access advanced options by selecting "More info" to view the execution command.</p>
+            </div>
+            
+            <div id="run" class="card">
+                <div class="card-header">
+                    <div class="step-icon">4</div>
+                    <h3>Execute Launch</h3>
+                </div>
+                <p>Confirm with "Run anyway" to deploy the application. Final stage initiated.</p>
+            </div>
+
+            <div id="success" class="card">
+                <div class="success-icon">✓</div>
+                <h3>Deployment Complete</h3>
+                <p>Connection established. Welcome to the new ecosystem.</p>
+            </div>
+
+        </div>
+    </div>
+    
+    
+    
+    
+    <footer>
+        <p>© 2025 Panhoy Cybernetics. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--x', `${x}px`);
+                card.style.setProperty('--y', `${y}px`);
+            });
+        });
+    </script>
+
+</body>
+</html>
